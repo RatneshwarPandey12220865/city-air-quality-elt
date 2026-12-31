@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_USER: airquality
+          POSTGRES_PASSWORD: airquality
+          POSTGRES_DB: airquality
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U airquality" --health-interval 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: airquality
+      PGPASSWORD: airquality
+      PGDATABASE: airquality
+      WAREHOUSE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e ".[dbt,dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+      # Three real days, loaded twice: the second load must not add a row.
+      - name: Load real data twice and build the models
+        run: |
+          END=$(date -u -d yesterday +%F); START=$(date -u -d "3 days ago" +%F)
+          airquality run --start $START --end $END
+          airquality load --start $START --end $END
+          cd dbt && dbt build && dbt source freshness
+
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - name: Install Airflow with its own tested dependency versions
+        run: |
+          pip install "apache-airflow==3.4.1" apache-airflow-providers-standard pytest requests \
+            -c https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
+      - run: airflow db migrate
+      - run: pytest -q tests/test_dags.py

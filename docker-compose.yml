@@ -1,0 +1,57 @@
+# Local stack: Postgres as the warehouse, Airflow, and Metabase.
+# Logins here are for local use only.
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: airquality
+      POSTGRES_PASSWORD: airquality
+      POSTGRES_DB: airquality
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/create-databases.sql:/docker-entrypoint-initdb.d/create-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airquality -d airquality"]
+      interval: 5s
+      retries: 20
+
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    command: standalone
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airquality:airquality@postgres/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      WAREHOUSE: postgres
+      RAW_URI: /opt/project/data/raw
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: airquality
+      PGPASSWORD: airquality
+      PGDATABASE: airquality
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - rawdata:/opt/project/data
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  metabase:
+    image: metabase/metabase:v0.66.4
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_PORT: "5432"
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: airquality
+      MB_DB_PASS: airquality
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  rawdata:

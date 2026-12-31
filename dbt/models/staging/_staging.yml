@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_weather
+    columns:
+      - name: city_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('cities'), field: city_id}
+      - name: reading_at
+        data_tests: [not_null]
+      - name: temperature_c
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: {min_value: -90, max_value: 60}
+      - name: relative_humidity_pct
+        data_tests:
+          - within_range:
+              arguments: {min_value: 0, max_value: 100}
+      - name: precipitation_mm
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: {min_value: 0, max_value: 400}
+      - name: wind_speed_kmh
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: {min_value: 0, max_value: 410}
+      - name: surface_pressure_hpa
+        data_tests:
+          - within_range:
+              arguments: {min_value: 500, max_value: 1090}
+
+  - name: stg_air_quality
+    columns:
+      - name: city_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('cities'), field: city_id}
+      - name: reading_at
+        data_tests: [not_null]
+      - name: pm25_ugm3
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: {min_value: 0, max_value: 2000}
+      - name: pm10_ugm3
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: {min_value: 0, max_value: 10000}
+      - name: us_aqi
+        data_tests:
+          - within_range:
+              arguments: {min_value: 0, max_value: 1000}

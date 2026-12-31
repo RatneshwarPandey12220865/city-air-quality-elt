@@ -1,0 +1,16 @@
+city_id,city_name,country,region,latitude,longitude
+delhi,Delhi,India,Asia,28.6139,77.2090
+mumbai,Mumbai,India,Asia,19.0760,72.8777
+bengaluru,Bengaluru,India,Asia,12.9716,77.5946
+kolkata,Kolkata,India,Asia,22.5726,88.3639
+lahore,Lahore,Pakistan,Asia,31.5204,74.3587
+dhaka,Dhaka,Bangladesh,Asia,23.8103,90.4125
+beijing,Beijing,China,Asia,39.9042,116.4074
+jakarta,Jakarta,Indonesia,Asia,-6.2088,106.8456
+tokyo,Tokyo,Japan,Asia,35.6762,139.6503
+cairo,Cairo,Egypt,Africa,30.0444,31.2357
+lagos,Lagos,Nigeria,Africa,6.5244,3.3792
+london,London,United Kingdom,Europe,51.5072,-0.1276
+paris,Paris,France,Europe,48.8566,2.3522
+new_york,New York,United States,North America,40.7128,-74.0060
+sao_paulo,São Paulo,Brazil,South America,-23.5505,-46.6333

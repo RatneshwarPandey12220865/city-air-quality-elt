@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Hourly rows loaded by the airquality package, one partition per UTC day.
+    schema: raw
+    loaded_at_field: loaded_at
+    config:
+      freshness:
+        warn_after: {count: 30, period: hour}
+        error_after: {count: 54, period: hour}
+    tables:
+      - name: weather_hourly
+      - name: air_quality_hourly
